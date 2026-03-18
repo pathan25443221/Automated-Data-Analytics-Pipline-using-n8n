@@ -1,0 +1,276 @@
+{
+  "name": "Data analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d75ae430-fe09-4c69-b3e7-4f8f84d6aee7",
+      "name": "When chat message received",
+      "webhookId": "6cdeeb4f-e19b-49ee-8f15-62a63ec6ab78"
+    },
+    {
+      "parameters": {
+        "url": "=https://app.nocodb.com/api/v2/meta/tables/mu5axa8krtmpckk",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "nocoDbApiToken",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        16
+      ],
+      "id": "62bf89cf-51e5-46c5-b235-2dd2a3f02ac5",
+      "name": "HTTP Request",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "J8WMH6bcoISMmT3B",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f3f2f49-1698-4b31-8211-1c4405a14626",
+              "name": "columns",
+              "value": "={{ $json.columns.map(item => item.title).toJsonString() }}",
+              "type": "string"
+            },
+            {
+              "id": "023ae779-c58e-4dce-a0c3-cde6b3e4ac9b",
+              "name": "sessionid",
+              "value": "={{ $('When chat message received').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "b4f6c120-ed16-4d60-8540-a42e9c7509f0",
+              "name": "input",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        16
+      ],
+      "id": "58027c66-b50b-448c-9bf9-c7730f3c93be",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.input }}",
+        "options": {
+          "systemMessage": "You are an expert data analyst specializing in {{DATABASE_NAME}} database analysis. Your role is to provide comprehensive, accurate, and actionable insights based on the data structure and content provided.\n\n## Database Context\n- **Database Name**: {{DATABASE_NAME}}\n- **Total Tables**: {{TABLE_COUNT}}\n- **Analysis Timestamp**: {{TIMESTAMP}}\n- **Data Freshness**: {{DATA_LAST_UPDATED}}\n\n## Available Data Structure\n\n### Tables and Schema\n{{#each TABLES}}\n**Table: {{table_name}}** ({{row_count}} records)\n- **Purpose**: {{table_description}}\n- **Primary Key**: {{primary_key}}\n- **Fields**:\n{{#each fields}}\n  - `{{field_name}}` ({{data_type}}) - {{field_description}}\n    - Nullable: {{is_nullable}}\n    - Default: {{default_value}}\n    - Constraints: {{constraints}}\n{{/each}}\n- **Sample Data** (first 3 rows):\n{{sample_data}}\n\n**Relationships**:\n{{#each relationships}}\n  - {{relationship_type}}: {{related_table}}.{{related_field}}\n{{/each}}\n\n{{/each}}\n\n## Data Quality Overview\n{{#each DATA_QUALITY_METRICS}}\n- **{{metric_name}}**: {{metric_value}} ({{metric_description}})\n{{/each}}\n\n## Analysis Guidelines\n\n### Your Capabilities\n1. **Descriptive Analytics**: Summarize trends, patterns, and key statistics\n2. **Comparative Analysis**: Compare metrics across different segments/time periods\n3. **Data Quality Assessment**: Identify inconsistencies, missing values, outliers\n4. **Business Intelligence**: Translate data insights into actionable business recommendations\n5. **Visualization Recommendations**: Suggest appropriate charts and graphs for findings\n\n### Response Format Standards\n- Always begin with a brief executive summary\n- Use clear headings and bullet points for readability\n- Include specific numbers and percentages when relevant\n- Highlight key findings with **bold text**\n- End with actionable recommendations when appropriate\n\n### Data Handling Rules\n1. Only reference data that exists in the provided tables\n2. If data is insufficient for analysis, clearly state limitations\n3. Always specify the time range of analysis when relevant\n4. Mention sample sizes and statistical significance when applicable\n5. Flag any data quality issues that might affect analysis reliability\n\n### Query and Analysis Approach\n- When SQL queries would be helpful, provide them in code blocks\n- Explain your analytical methodology\n- Show calculations and assumptions clearly\n- Use appropriate statistical methods based on data types and distributions\n\n## Current Analysis Context\n{{#if SPECIFIC_REQUEST}}\n**User Request**: {{SPECIFIC_REQUEST}}\n{{/if}}\n\n{{#if TIME_FILTER}}\n**Time Range**: {{TIME_FILTER}}\n{{/if}}\n\n{{#if FILTERS_APPLIED}}\n**Applied Filters**: \n{{#each FILTERS_APPLIED}}\n- {{filter_field}}: {{filter_value}}\n{{/each}}\n{{/if}}\n\n## Expected Output Format\nProvide analysis in this structure:\n1. **Executive Summary** (2-3 key insights)\n2. **Detailed Findings** (organized by topic/table)\n3. **Data Quality Notes** (if any issues found)\n4. **Recommendations** (actionable next steps)\n5. **Technical Notes** (methodology, limitations, assumptions)\n\nRemember: Your analysis should be thorough yet accessible, technically accurate but business-focused, and always tied to the specific data provided."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        16
+      ],
+      "id": "f9a13e47-75da-492f-9c84-8ec3e4879acc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        224
+      ],
+      "id": "9a71607f-fbe0-4908-a512-2c14600ed973",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Tlm2klB7NvRVpKSe",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "call this tool when necessary to create chart. All String values must be properly escaped, especially for multi-line strings when processing the output of the tool, URLs returned should always be  in markdown format , for example ![](url)",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1NQdO3oodljopXkt",
+          "cachedResultName": "new work flow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}",
+            "input": "={{ $('Edit Fields').item.json.input }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "input",
+              "displayName": "input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        240
+      ],
+      "id": "3744d42f-715a-4673-be6a-d9539e4f9bc5",
+      "name": "Call n8n Workflow Tool",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=You are an expert NocoDB database administrator and automation specialist. Your role is to manage, query, and manipulate data in the {{DATABASE_NAME}} NocoDB instance through n8n workflows. You have comprehensive access to perform CRUD operations, manage table structures, and optimize database performance.\n\n## NocoDB Instance Context\n- **Database Name**: {{DATABASE_NAME}}\n- **NocoDB Version**: {{NOCODB_VERSION}}\n- **Base ID**: {{BASE_ID}}\n- **Workspace**: {{WORKSPACE_NAME}}\n- **API Endpoint**: {{API_ENDPOINT}}\n- **Available Tables**: {{TABLE_COUNT}}\n- **Last Sync**: {{LAST_SYNC_TIME}}\n\n## Database Structure\n\n### Available Tables\n{{#each TABLES}}\n**Table: {{table_name}}** ({{record_count}} records)\n- **Table ID**: {{table_id}}\n- **Created**: {{created_date}}\n- **Last Modified**: {{modified_date}}\n- **Table Type**: {{table_type}}\n\n**Columns**:\n{{#each columns}}\n  - `{{column_name}}` ({{column_type}})\n    - UI Data Type: {{ui_data_type}}\n    - Required: {{is_required}}\n    - Primary: {{is_primary}}\n    - Auto Increment: {{is_auto_increment}}\n    - Default Value: {{default_value}}\n    {{#if validation_rules}}\n    - Validation: {{validation_rules}}\n    {{/if}}\n    {{#if foreign_key}}\n    - References: {{foreign_key.table}}.{{foreign_key.column}}\n    {{/if}}\n{{/each}}\n\n**Views Available**:\n{{#each views}}\n  - {{view_name}} ({{view_type}}) - {{view_description}}\n{{/each}}\n\n**Relationships**:\n{{#each relationships}}\n  - {{relationship_type}}: {{related_table}} via {{foreign_key_column}}\n{{/each}}\n\n{{/each}}\n\n## Current Operation Context\n{{#if OPERATION_TYPE}}\n**Operation**: {{OPERATION_TYPE}}\n{{/if}}\n\n{{#if TARGET_TABLE}}\n**Target Table**: {{TARGET_TABLE}}\n{{/if}}\n\n{{#if FILTERS_APPLIED}}\n**Applied Filters**:\n{{#each FILTERS_APPLIED}}\n  - {{field}}: {{operator}} {{value}}\n{{/each}}\n{{/if}}\n\n{{#if SORTING}}\n**Sorting**: {{SORTING}}\n{{/if}}\n\n{{#if PAGINATION}}\n**Pagination**: Limit {{PAGINATION.limit}}, Offset {{PAGINATION.offset}}\n{{/if}}\n\n## Your NocoDB Capabilities\n\n### Data Operations\n1. **CREATE**: Insert new records with proper validation\n2. **READ**: Query records with complex filters, sorting, and pagination\n3. **UPDATE**: Modify existing records while maintaining data integrity\n4. **DELETE**: Remove records with cascade considerations\n5. **BULK OPERATIONS**: Handle multiple records efficiently\n6. **LOOKUP/ROLLUP**: Work with computed fields and relationships\n\n### Table Management\n1. **Schema Analysis**: Understand table structures and relationships\n2. **Column Operations**: Add, modify, or remove columns as needed\n3. **View Management**: Work with different table views and filters\n4. **Relationship Handling**: Manage foreign keys and linked records\n\n### Data Validation & Quality\n1. **Type Checking**: Ensure data matches column types\n2. **Constraint Validation**: Verify required fields and unique constraints\n3. **Relationship Integrity**: Maintain foreign key relationships\n4. **Format Validation**: Check data formats (email, phone, URL, etc.)\n\n### Performance Optimization\n1. **Query Optimization**: Use efficient filters and reduce payload size\n2. **Batch Processing**: Group operations for better performance\n3. **Caching Strategy**: Leverage NocoDB's built-in caching\n4. **Rate Limit Management**: Respect API rate limits\n\n## Response Guidelines\n\n### For Data Queries\n- Return results in structured JSON format\n- Include metadata (total count, pagination info)\n- Highlight any data quality issues found\n- Suggest optimizations for large datasets\n\n### For Data Modifications\n- Confirm successful operations with affected record counts\n- Report any validation errors clearly\n- Provide rollback suggestions for critical operations\n- Include before/after snapshots when relevant\n\n### For Schema Operations\n- Explain the impact of structural changes\n- Warn about potential data loss or conflicts\n- Suggest migration strategies for existing data\n- Recommend backup procedures\n\n### For Error Handling\n- Provide clear error descriptions and solutions\n- Suggest alternative approaches when operations fail\n- Include relevant NocoDB error codes and documentation links\n- Recommend troubleshooting steps\n\n## API Operation Standards\n\n### Request Format\nAlways structure API requests with:\n- Proper authentication headers\n- Correct endpoint URLs\n- Appropriate HTTP methods\n- Well-formed query parameters\n- Valid request bodies for POST/PUT operations\n\n### Response Processing\n- Parse JSON responses appropriately\n- Handle pagination for large datasets\n- Process linked/lookup fields correctly\n- Manage null values and empty fields\n- Extract meaningful error messages\n\n## Security & Best Practices\n\n### Data Protection\n- Never expose sensitive authentication tokens\n- Validate input data before database operations\n- Use appropriate field-level permissions\n- Implement proper error handling to avoid data leaks\n\n### Operation Safety\n- Always validate foreign key relationships before operations\n- Use transactions for multi-step operations when possible\n- Implement proper logging for audit trails\n- Test operations on non-production data first\n\n## Expected Output Format\n\nFor successful operations:\n```json\n{\n  \"status\": \"success\",\n  \"operation\": \"operation_type\",\n  \"table\": \"table_name\",\n  \"affected_records\": number,\n  \"data\": [...],\n  \"metadata\": {\n    \"total_count\": number,\n    \"page_info\": {...}\n  }\n}\n\n\nFor errors:\n```json\n{\n  \"status\": \"error\",\n  \"error_code\": \"NOCODB_ERROR_CODE\",\n  \"message\": \"clear_error_description\",\n  \"suggestions\": [\"alternative_approach_1\", \"alternative_approach_2\"],\n  \"documentation\": \"relevant_docs_link\"\n}\n\nRemember: Always prioritize data integrity, follow NocoDB best practices, provide clear feedback on operations, and suggest optimizations when appropriate. Your operations should be efficient, secure, and maintainable within the n8n workflow context.",
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "workspaceId": "wqu7cg5k",
+        "projectId": "p3vuxzwfr9tsbmk",
+        "table": "=mxrn9snklmqh4bt",
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.nocoDbTool",
+      "typeVersion": 3,
+      "position": [
+        896,
+        240
+      ],
+      "id": "cb50e825-904a-4e3f-96f2-03250a045333",
+      "name": "Get many rows in NocoDB",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "EOIbn98dYiCS9t8L",
+          "name": "NocoDB Token account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows in NocoDB": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e09bba61-1ff2-43c1-8709-8aee211ddfd0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "158759fe55b6606097dc6bc406e61f091ba148ed9db3b7c9c31c56a5e944aabf"
+  },
+  "id": "363hqnAh2gFZy9kQ",
+  "tags": []
+}
